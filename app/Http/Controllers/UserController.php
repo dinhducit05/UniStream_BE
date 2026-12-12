@@ -9,6 +9,7 @@ use App\Models\Comment;
 use Illuminate\Http\Request;
 use App\Services\ResponseAPI;
 use App\Services\YoutubeLiveService;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -310,9 +311,30 @@ class UserController extends Controller
                 'comments.live_id'
             )
             ->where('comments.live_id', $param['live_id'])
-            ->orderBy('comments.created_at', 'DESC')
-            ->orderBy('comments.id', 'DESC')
+            ->orderBy('comments.created_at', 'ASC')
+            ->orderBy('comments.id', 'ASC')
             ->get();
         return $this->responseAPI->success($comments);
+    }
+
+    public function comment(Request $request)
+    {
+        $param = $request->all();
+        $userId = Auth::user()->id;
+        $comment = new Comment();
+        $comment->user_id = $userId;
+        $comment->comment = $param['comment'];
+        $comment->live_id = $param['live_id'];
+        $comment->created_at = Carbon::now();
+        $comment->updated_at = Carbon::now();
+        $comment->save();
+        return $this->responseAPI->success([
+            'id' => $comment->id,
+            'name' => Auth::user()->name,
+            'avatar' => Auth::user()->avatar,
+            'comment' => $comment->comment,
+            'created_at' => $comment->created_at,
+            'updated_at' => $comment->updated_at
+        ]);
     }
 }

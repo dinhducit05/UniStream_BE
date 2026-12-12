@@ -34,5 +34,8 @@ Route::group(['middleware' => 'auth:api'], function () {
     // Route for Youtube Auth.
     Route::get('/google-live-auth-url', [UserController::class, 'getGoogleLiveAuthURL']);
     Route::get('/render-token', [UserController::class, 'renderToken']);
+
+    // Route for comment.
     Route::get('/comments', [UserController::class, 'comments']);
+    Route::post('/comment', [UserController::class, 'comment']);
 });
