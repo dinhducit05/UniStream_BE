@@ -337,4 +337,9 @@ class UserController extends Controller
             'updated_at' => $comment->updated_at
         ]);
     }
+
+    public function checkToxicComment(Request $request)
+    {
+        return $this->responseAPI->success(Auth::user()->toxic_comments);
+    }
 }

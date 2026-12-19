@@ -38,4 +38,6 @@ Route::group(['middleware' => 'auth:api'], function () {
     // Route for comment.
     Route::get('/comments', [UserController::class, 'comments']);
     Route::post('/comment', [UserController::class, 'comment']);
+
+    Route::get('/check-toxic-comment', [UserController::class, 'checkToxicComment']);
 });
