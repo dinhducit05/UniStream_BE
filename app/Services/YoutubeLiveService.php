@@ -90,9 +90,13 @@ class YoutubeLiveService
             'status' => [
                 'privacyStatus' => 'public' // Default public live stream.
             ],
+            'contentDetails' => [
+                'enableEmbed' => true,
+                'enableAutoStart' => true,
+            ],
             'kind' => 'youtube#liveBroadcast'
         ]);
-        $broadcast = $youtube->liveBroadcasts->insert('snippet,status', $broadcast);
+        $broadcast = $youtube->liveBroadcasts->insert('snippet,status,contentDetails', $broadcast);
         // 2. Create stream.
         $stream = new LiveStream([
             'snippet' => [

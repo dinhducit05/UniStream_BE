@@ -130,10 +130,21 @@ class UserController extends Controller
         }
         // Create new Live session.
         $youtubeLiveService = new YoutubeLiveService();
-        $liveSession = $youtubeLiveService->createLiveStream(
-            $param['title'],
-            $googleLiveToken->google_token
-        );
+        try {
+            $liveSession = $youtubeLiveService->createLiveStream(
+                $param['title'],
+                $googleLiveToken->google_token
+            );
+        } catch (\Google\Service\Exception $exception) {
+            foreach ($exception->getErrors() as $error) {
+                if (($error['reason'] ?? '') === 'invalidEmbedSetting') {
+                    return response()->json([
+                        'message' => 'YouTube chưa cho phép nhúng livestream của kênh này. Hãy kiểm tra YouTube Studio > Cài đặt > Kênh > Điều kiện sử dụng tính năng và bật quyền nhúng livestream trước khi tạo phiên trên UniStream.',
+                    ], 422);
+                }
+            }
+            throw $exception;
+        }
         if ($liveSession == 'Token expired') {
             DB::table('users')->where('id', $userId)->update([
                 'google_token' => null
